@@ -8,12 +8,6 @@
     combos {
         compatible = "zmk,combos";
 
-        combo_eisu {
-            timeout-ms = <50>;
-            key-positions = <11 12>;
-            bindings = <&kp LS(CAPS)>;
-        };
-
         combo_esc {
             timeout-ms = <50>;
             key-positions = <0 1>;
@@ -25,6 +19,30 @@
             key-positions = <10 11>;
             bindings = <&kp TAB>;
         };
+
+        combo_new {
+            timeout-ms = <50>;
+            key-positions = <27 28>;
+            bindings = <&kp LEFT>;
+        };
+
+        combo_new_2 {
+            timeout-ms = <50>;
+            key-positions = <28 29>;
+            bindings = <&kp RIGHT>;
+        };
+
+        combo_new_3 {
+            timeout-ms = <50>;
+            key-positions = <27 28 29>;
+            bindings = <&kp DOWN>;
+        };
+
+        combo_new_4 {
+            timeout-ms = <50>;
+            key-positions = <17 18 19>;
+            bindings = <&kp UP>;
+        };
     };
 
     keymap {
@@ -32,20 +50,20 @@
 
         default_layer {
             bindings = <
-&kp Q      &kp L     &kp U     &kp COMMA    &kp DOT     &kp F     &kp W        &kp R      &kp Y      &kp P
-&kp E      &kp I     &kp A     &kp O        &kp MINUS   &kp K     &kp T        &kp N      &kp S      &lt 3 H
-&kp Z      &kp X     &kp C     &kp V        &kp LS(N1)  &kp G     &kp D        &kp M      &kp J      &kp B
-&kp LSHFT  &kp LALT  &kp LCMD  &lt 2 SPACE  &kp LCTRL   &kp BSPC  &lt 1 ENTER  &kp RSHFT  &kp RSHFT  &mt LALT SLASH
+&kp Q      &kp L     &kp U      &kp COMMA    &kp DOT     &kp F       &kp W        &kp R      &kp Y        &kp P
+&kp E      &kp I     &kp A      &kp O        &kp MINUS   &kp K       &mt LCTRL T  &kp N      &mt LSHFT S  &lt 3 H
+&kp Z      &kp X     &kp C      &kp V        &kp LS(N1)  &kp G       &kp D        &kp M      &kp J        &kp B
+&kp LSHFT  &kp LGUI  &kp LCTRL  &lt 1 SPACE  &kp DEL     &lt 1 BSPC  &kp BSPC     &kp ENTER  &kp RSHFT    &kp LS(CAPS)
             >;
         };
 
         layer1 {
             label = "NUMBER";
             bindings = <
-&kp N0     &kp N1  &kp N2    &kp N3     &trans  &kp MINUS  &kp KP_N7  &kp KP_N8  &kp KP_N9  &trans
-&kp EQUAL  &kp N4  &kp LBKT  &kp N6     &trans  &kp PLUS   &kp KP_N4  &kp KP_N5  &kp KP_N6  &trans
-&trans     &kp N7  &kp N8    &kp N9     &trans  &kp ASTRK  &kp KP_N1  &kp KP_N2  &kp KP_N3  &trans
-&trans     &trans  &trans    &kp LSHFT  &trans  &trans     &trans     &trans     &trans     &trans
+&kp N0     &kp N1  &kp N2  &kp LPAR   &kp RPAR  &kp KP_PLUS   &kp KP_N7  &kp KP_N8  &kp KP_N9  &kp KP_MULTIPLY
+&kp EQUAL  &kp N4  &kp AT  &kp N6     &trans    &kp KP_MINUS  &kp KP_N4  &kp KP_N5  &kp KP_N6  &kp KP_DIVIDE
+&trans     &kp N7  &kp N8  &kp N9     &trans    &kp KP_N0     &kp KP_N1  &kp KP_N2  &kp KP_N3  &kp EQUAL
+&trans     &trans  &trans  &kp LSHFT  &trans    &trans        &trans     &trans     &trans     &trans
             >;
         };
 
