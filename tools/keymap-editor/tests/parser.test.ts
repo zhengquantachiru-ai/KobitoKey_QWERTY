@@ -4,21 +4,40 @@ import { describe, expect, it } from 'vitest';
 import { CONFIG_FILES, type ConfigFiles, type ConfigFileKey } from '../src/model/files';
 import { loadModel, generateFiles, changedFiles } from '../src/parser';
 import { parseKeymap, generateKeymap } from '../src/parser/keymap';
-import { applyAlphaPreset, deleteLayer, moveLayer, suggestExcludedPositions, validate } from '../src/model/ops';
+import { applyAlphaPreset, deleteLayer, moveLayer, nameError, suggestExcludedPositions, validate } from '../src/model/ops';
 import { ONISHI } from '../src/model/builtinPresets';
 import { keyLabel, charToKeycode, domCodeOf } from '../src/model/keycodes';
 
 const repoRoot = path.resolve(__dirname, '../../..');
-function readFiles(): ConfigFiles {
+/** 値を検証するテストは、元の QWERTY 設定（コミット 1c81c9b）を固定データとして使う */
+const fixtureRoot = path.resolve(__dirname, 'fixtures');
+function readFiles(root: string): ConfigFiles {
   const out = {} as ConfigFiles;
-  for (const k of Object.keys(CONFIG_FILES) as ConfigFileKey[]) out[k] = fs.readFileSync(path.join(repoRoot, CONFIG_FILES[k]), 'utf8');
+  for (const k of Object.keys(CONFIG_FILES) as ConfigFileKey[]) out[k] = fs.readFileSync(path.join(root, CONFIG_FILES[k]), 'utf8');
   return out;
 }
-const files = readFiles();
+const files = readFiles(fixtureRoot);
 const lf = (s: string) => s.replace(/\r\n/g, '\n');
 const clone = <T,>(x: T): T => structuredClone(x);
 
-describe('現在の設定の読み取り', () => {
+describe('リポジトリの現在の config/', () => {
+  const live = readFiles(repoRoot);
+  const m = loadModel(live);
+
+  it('無変更なら全ファイルが原文のまま', () => {
+    expect(changedFiles(m, live)).toEqual([]);
+  });
+
+  it('keymap を再生成しても原文と一致する', () => {
+    expect(generateKeymap(parseKeymap(lf(live.keymap)))).toBe(lf(live.keymap));
+  });
+
+  it('検証エラーがない', () => {
+    expect(validate(m).filter((i) => i.level === 'error')).toEqual([]);
+  });
+});
+
+describe('設定の読み取り（固定データ）', () => {
   const m = loadModel(files);
 
   it('レイヤー・コンボを読み取れる', () => {
@@ -168,6 +187,26 @@ describe('編集', () => {
     expect(back.combos).toEqual(m.keymap.combos);
     expect(back.layers).toEqual(m.keymap.layers);
     expect(validate(m).filter((i) => i.level === 'error')).toEqual([]);
+  });
+});
+
+describe('名前の検証', () => {
+  it('nameError', () => {
+    expect(nameError('combo_x', ['combo_esc'])).toBeNull();
+    expect(nameError('', [])).toMatch('入力');
+    expect(nameError('1abc', [])).toMatch('先頭');
+    expect(nameError('a-b', [])).toMatch('英小文字');
+    expect(nameError('combo_esc', ['combo_esc'])).toMatch('同じ');
+  });
+
+  it('重複・空のコンボ名、組み込みと同じマクロ名はエラー', () => {
+    const m = loadModel(files);
+    m.keymap.combos[1].node = m.keymap.combos[0].node;
+    m.keymap.combos[2].node = '';
+    m.keymap.macros.push({ name: 'kp', bindings: [], extraProps: [] });
+    const errors = validate(m).filter((i) => i.level === 'error').map((i) => i.message);
+    expect(errors.filter((e) => e.includes('同じ名前'))).toHaveLength(3);
+    expect(errors.some((e) => e.includes('名前を入力'))).toBe(true);
   });
 });
 

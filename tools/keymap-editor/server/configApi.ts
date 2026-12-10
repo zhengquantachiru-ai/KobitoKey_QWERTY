@@ -7,9 +7,14 @@ import { CONFIG_FILES, type ConfigFileKey } from '../src/model/files.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const editorRoot = path.resolve(here, '..');
-const repoRoot = path.resolve(editorRoot, '../..');
-const presetDir = path.join(editorRoot, 'presets');
-const backupDir = path.join(editorRoot, '.backup');
+/**
+ * KEYMAP_EDITOR_SANDBOX を指定すると、config/・presets/・.backup/ をすべてそのフォルダ配下で扱う。
+ * E2E テストが本物の config/ を書き換えないようにするため。
+ */
+const sandbox = process.env.KEYMAP_EDITOR_SANDBOX;
+const repoRoot = sandbox ?? path.resolve(editorRoot, '../..');
+const presetDir = path.join(sandbox ?? editorRoot, 'presets');
+const backupDir = path.join(sandbox ?? editorRoot, '.backup');
 
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
 

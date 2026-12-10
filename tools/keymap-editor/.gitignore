@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .backup/
+.e2e-sandbox/
+test-results/
+playwright-report/

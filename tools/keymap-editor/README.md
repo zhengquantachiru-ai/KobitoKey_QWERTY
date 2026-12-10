@@ -36,9 +36,14 @@ npm run dev      # http://127.0.0.1:5173 がブラウザで開く
 ## 開発
 
 ```sh
-npm test           # パーサ・生成のテスト（実際の config/ を使用）
+npm test           # パーサ・生成のテスト（tests/fixtures の元設定 + 実際の config/ の往復）
 npm run build      # 型チェック + ビルド
+npm run test:e2e   # 画面操作のテスト（Playwright + Microsoft Edge）
 ```
+
+E2E テストはポート 5174 で専用の開発サーバーを立て、`tests/fixtures/` の設定を `.e2e-sandbox/` にコピーして使います
+（環境変数 `KEYMAP_EDITOR_SANDBOX`）。実際の `config/`・`presets/` は書き換えません。
+ブラウザのコンソールにエラーが出たテストは失敗扱いです。画面幅ごとのスクリーンショットは `test-results/layout-*.png` に出ます。
 
 構成:
 
