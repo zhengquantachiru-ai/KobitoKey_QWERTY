@@ -1,0 +1,999 @@
+{
+  "id": "20261210-005407-p8eo",
+  "name": "初期設定（エディタ初回起動時）",
+  "memo": "最初に読み込んだ config/ の内容",
+  "createdAt": "2026-12-09T15:54:07.272Z",
+  "updatedAt": "2026-12-09T15:54:07.272Z",
+  "model": {
+    "keymap": {
+      "header": [
+        "#include <input/processors.dtsi>",
+        "#include <behaviors.dtsi>",
+        "#include <dt-bindings/zmk/bt.h>",
+        "#include <dt-bindings/zmk/keys.h>",
+        "#include <dt-bindings/zmk/pointing.h>"
+      ],
+      "holdTaps": {
+        "lt": null,
+        "mt": null
+      },
+      "rawOverrides": [],
+      "rawRootChildren": [],
+      "rawMacros": [],
+      "macros": [],
+      "combos": [
+        {
+          "node": "combo_eisu",
+          "keyPositions": [
+            12,
+            13
+          ],
+          "binding": {
+            "behavior": "kp",
+            "params": [
+              "LANG2"
+            ]
+          },
+          "extraProps": [],
+          "timeoutMs": 50
+        },
+        {
+          "node": "combo_kana",
+          "keyPositions": [
+            16,
+            17
+          ],
+          "binding": {
+            "behavior": "kp",
+            "params": [
+              "LANG1"
+            ]
+          },
+          "extraProps": [],
+          "timeoutMs": 50
+        },
+        {
+          "node": "combo_esc",
+          "keyPositions": [
+            0,
+            1
+          ],
+          "binding": {
+            "behavior": "kp",
+            "params": [
+              "ESC"
+            ]
+          },
+          "extraProps": [],
+          "timeoutMs": 50
+        },
+        {
+          "node": "combo_tab",
+          "keyPositions": [
+            10,
+            11
+          ],
+          "binding": {
+            "behavior": "kp",
+            "params": [
+              "TAB"
+            ]
+          },
+          "extraProps": [],
+          "timeoutMs": 50
+        }
+      ],
+      "layers": [
+        {
+          "node": "default_layer",
+          "label": "",
+          "labelProp": "label",
+          "bindings": [
+            {
+              "behavior": "kp",
+              "params": [
+                "Q"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "W"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "E"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "R"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "T"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "Y"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "U"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "I"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "O"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "P"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "A"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "S"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "D"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "G"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "H"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "J"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "K"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "L"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "SEMI"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "Z"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "X"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "C"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "V"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "B"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "M"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "COMMA"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "DOT"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "APOS"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LSHFT"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LALT"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LCMD"
+              ]
+            },
+            {
+              "behavior": "lt",
+              "params": [
+                "2",
+                "SPACE"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LCTRL"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "BSPC"
+              ]
+            },
+            {
+              "behavior": "lt",
+              "params": [
+                "1",
+                "ENTER"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "RSHFT"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "RSHFT"
+              ]
+            },
+            {
+              "behavior": "mt",
+              "params": [
+                "LALT",
+                "SLASH"
+              ]
+            }
+          ]
+        },
+        {
+          "node": "layer1",
+          "label": "NUMBER",
+          "labelProp": "label",
+          "bindings": [
+            {
+              "behavior": "kp",
+              "params": [
+                "N0"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N1"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N2"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N3"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "MINUS"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "UP"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "EQUAL"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N4"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N5"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N6"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "PLUS"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LEFT"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "DOWN"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "RIGHT"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N7"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N8"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "N9"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "ASTRK"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "SLASH"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LBKT"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "RBKT"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LSHFT"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            }
+          ]
+        },
+        {
+          "node": "layer2",
+          "label": "FUNCTION",
+          "labelProp": "label",
+          "bindings": [
+            {
+              "behavior": "bt",
+              "params": [
+                "BT_SEL",
+                "0"
+              ]
+            },
+            {
+              "behavior": "bt",
+              "params": [
+                "BT_SEL",
+                "1"
+              ]
+            },
+            {
+              "behavior": "bt",
+              "params": [
+                "BT_SEL",
+                "2"
+              ]
+            },
+            {
+              "behavior": "bt",
+              "params": [
+                "BT_SEL",
+                "3"
+              ]
+            },
+            {
+              "behavior": "bt",
+              "params": [
+                "BT_SEL",
+                "4"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F1"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F2"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F3"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F4"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F5"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "bt",
+              "params": [
+                "BT_CLR"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F6"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F7"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F8"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F9"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F10"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "bt",
+              "params": [
+                "BT_CLR_ALL"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F11"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "F12"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "DEL"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            }
+          ]
+        },
+        {
+          "node": "layer3",
+          "label": "MOUSE",
+          "labelProp": "label",
+          "bindings": [
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "mkp",
+              "params": [
+                "MB1"
+              ]
+            },
+            {
+              "behavior": "mkp",
+              "params": [
+                "MB3"
+              ]
+            },
+            {
+              "behavior": "mkp",
+              "params": [
+                "MB2"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LSHFT"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LCMD"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "LALT"
+              ]
+            },
+            {
+              "behavior": "to",
+              "params": [
+                "0"
+              ]
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "trans",
+              "params": []
+            },
+            {
+              "behavior": "to",
+              "params": [
+                "0"
+              ]
+            },
+            {
+              "behavior": "kp",
+              "params": [
+                "RALT"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "device": {
+      "autoMouse": {
+        "available": true,
+        "enabled": true,
+        "layer": 3,
+        "timeoutMs": 5000,
+        "requirePriorIdleMs": 350,
+        "excludedPositions": [
+          6,
+          7,
+          8,
+          30,
+          32,
+          33,
+          39
+        ]
+      },
+      "tbRight": {
+        "cpi": 600,
+        "rotation": 24,
+        "invertX": false,
+        "invertY": true
+      },
+      "tbLeft": {
+        "cpi": 200,
+        "rotation": -24,
+        "scaleX": [
+          0,
+          1
+        ],
+        "scaleY": [
+          1,
+          15
+        ],
+        "invertX": true,
+        "invertY": true
+      },
+      "rgb": {
+        "showLayerColors": true,
+        "layerColors": [
+          0,
+          4,
+          4,
+          6,
+          4
+        ],
+        "batteryHigh": 60,
+        "batteryLow": 30,
+        "batteryCritical": 10
+      }
+    }
+  }
+}
