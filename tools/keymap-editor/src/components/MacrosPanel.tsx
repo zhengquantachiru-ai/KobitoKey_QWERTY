@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useEditor, useModel } from '../state/store';
 import { KeySelect } from './BindingEditor';
-import { NumberField } from './fields';
+import { NameInput, NumberField } from './fields';
 import { charToKeycode, keyLabel } from '../model/keycodes';
-import { uniqueName } from '../model/ops';
+import { nameError, takenMacroNames, uniqueName } from '../model/ops';
 import { bindingToString, type Binding, type KeyboardModel, type Macro } from '../model/types';
 import { groupBindings, splitCells } from '../parser/dts';
 
@@ -55,6 +55,7 @@ function StepRow({ b, onChange, onMove, onDelete }: { b: Binding; onChange: (b: 
       ) : (
         <input
           className="mono"
+          key={bindingToString(b)}
           defaultValue={bindingToString(b)}
           onBlur={(e) => {
             const nb = groupBindings(splitCells(e.target.value))[0];
@@ -125,7 +126,7 @@ export function MacrosPanel() {
           </button>
         </div>
         {macros.map((x, i) => (
-          <button key={x.name} className={i === mi ? 'list-item active' : 'list-item'} onClick={() => setIdx(i)}>
+          <button key={`${i}:${x.name}`} className={i === mi ? 'list-item active' : 'list-item'} onClick={() => setIdx(i)}>
             <strong>{x.displayName || x.name}</strong>
             <span className="muted">
               &amp;{x.name} — 使用 {countRefs(model, x.name)} 箇所
@@ -143,16 +144,16 @@ export function MacrosPanel() {
             </label>
             <label className="field">
               <span>識別名（&amp;名前 で参照）</span>
-              <input
-                className="mono"
+              <NameInput
+                label="マクロの識別名"
                 value={mc.name}
-                onChange={(e) => {
-                  const v = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+                check={(v) => nameError(v, takenMacroNames(model, mc.name))}
+                onCommit={(v) =>
                   update((x, m) => {
                     renameRefs(m, x.name, v);
                     x.name = v;
-                  });
-                }}
+                  })
+                }
               />
             </label>
             <span className="spacer" />
@@ -221,7 +222,7 @@ export function MacrosPanel() {
           </div>
         </div>
       ) : (
-        <div className="detail muted">左の「＋ 追加」でマクロを作成できます。</div>
+        <div className="detail muted">「＋ 追加」でマクロを作成できます。</div>
       )}
     </div>
   );

@@ -24,6 +24,28 @@ export const api = {
   deletePreset: (id: string) => fetch(`/api/presets/${id}`, { method: 'DELETE' }).then((r) => json(r)),
 };
 
+let initialPreset: Promise<void> | null = null;
+let markPresetsReady: () => void;
+const presetsReady = new Promise<void>((r) => (markPresetsReady = r));
+
+/**
+ * 初回起動時（プリセットが1件もないとき）に、読み込んだ設定を「初期設定」として登録する。
+ * React の StrictMode で effect が2回走っても1回だけ実行する。
+ */
+export function ensureInitialPreset(model: KeyboardModel): Promise<void> {
+  initialPreset ??= api
+    .listPresets()
+    .then(async (list) => {
+      if (!list.length) await api.createPreset('初期設定（エディタ初回起動時）', '最初に読み込んだ config/ の内容', model);
+    })
+    .catch(() => undefined)
+    .finally(() => markPresetsReady());
+  return initialPreset;
+}
+
+/** 初回の自動登録が終わってから一覧を取る（終わる前に取ると 0 件に見える） */
+export const listPresetsWhenReady = () => presetsReady.then(api.listPresets);
+
 export interface PresetMeta {
   id: string;
   name: string;

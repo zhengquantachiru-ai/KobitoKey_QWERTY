@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from './api';
+import { api, ensureInitialPreset } from './api';
 import { isDirty, useEditor, type Tab } from './state/store';
 import { changedFiles } from './parser';
 import { KeymapTab } from './components/KeymapTab';
@@ -40,16 +40,15 @@ export function App() {
     }
   };
 
+  const boot = async () => {
+    await reload(false);
+    // 初回起動時は、読み込んだ設定を「初期設定」として自動登録しておく
+    const model = useEditor.getState().model;
+    if (model) await ensureInitialPreset(model);
+  };
+
   useEffect(() => {
-    void (async () => {
-      await reload(false);
-      // 初回起動時は、読み込んだ設定を「初期設定」として自動登録しておく
-      const list = await api.listPresets().catch(() => null);
-      const model = useEditor.getState().model;
-      if (list && !list.length && model) {
-        await api.createPreset('初期設定（エディタ初回起動時）', '最初に読み込んだ config/ の内容', model);
-      }
-    })();
+    void boot();
   }, []);
 
   useEffect(() => {
@@ -84,7 +83,7 @@ export function App() {
       <div className="fatal">
         <h2>設定ファイルを読み込めませんでした</h2>
         <pre>{error}</pre>
-        <button onClick={() => reload(false)}>再試行</button>
+        <button onClick={() => void boot()}>再試行</button>
       </div>
     );
   if (!s.model || !s.files) return <div className="fatal">読み込み中…</div>;
@@ -138,7 +137,7 @@ export function App() {
       </main>
       {showDiff && <DiffModal onClose={() => setShowDiff(false)} />}
       {s.toast && (
-        <div className="toast" onClick={() => s.notify(null)}>
+        <div className="toast" role="status">
           {s.toast}
         </div>
       )}

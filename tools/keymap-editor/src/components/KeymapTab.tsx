@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useEditor, useModel } from '../state/store';
 import { KeyboardSvg } from './KeyboardSvg';
 import { BindingEditor } from './BindingEditor';
-import { buildPalette, dragState, type PaletteItem } from './palette';
+import { buildPalette, type PaletteItem } from './palette';
+import { usePaletteDrag } from './usePaletteDrag';
 import { addLayer, applyAlphaPreset, deleteLayer, duplicateLayer, moveLayer } from '../model/ops';
 import { ALPHA_PRESETS } from '../model/builtinPresets';
 import { trans, type Binding } from '../model/types';
@@ -93,7 +94,7 @@ function LayerTabs() {
   );
 }
 
-function Palette({ onPick }: { onPick: (item: PaletteItem) => void }) {
+function Palette({ onPick, bind }: { onPick: (item: PaletteItem) => void; bind: ReturnType<typeof usePaletteDrag>['bind'] }) {
   const model = useModel();
   const mode = useEditor((s) => s.labelMode);
   const groups = useMemo(() => buildPalette(model, mode), [model, mode]);
@@ -115,19 +116,12 @@ function Palette({ onPick }: { onPick: (item: PaletteItem) => void }) {
         <input className="search" placeholder="検索（例: enter, かな, LANG1）" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="palette-grid">
-        {items.map((it) => (
+        {items.map((it, i) => (
           <button
-            key={it.id}
+            key={`${i}:${it.id}`}
             className="pkey"
-            draggable
             title={it.title}
-            onDragStart={(e) => {
-              dragState.item = it;
-              e.dataTransfer.setData('text/plain', it.title);
-              e.dataTransfer.effectAllowed = 'copy';
-            }}
-            onDragEnd={() => (dragState.item = null)}
-            onClick={() => onPick(it)}
+            {...bind(it)}
           >
             <span className="pkey-main">{it.label}</span>
             {it.sub && <span className="pkey-sub">{it.sub}</span>}
@@ -171,6 +165,12 @@ export function KeymapTab() {
     setBinding(selected, item.apply(layerData.bindings[selected]));
     if (selected < 39) select(selected + 1);
   };
+
+  const drop = (pos: number, item: PaletteItem) => {
+    setBinding(pos, item.apply(layerData.bindings[pos]));
+    select(pos);
+  };
+  const drag = usePaletteDrag(pick, drop);
 
   // 選択中キーのショートカット: Delete=透過, Ctrl+C / Ctrl+V, 矢印で移動
   useEffect(() => {
@@ -230,13 +230,7 @@ export function KeymapTab() {
             showTrackballs
             fluid
             onKeyClick={(pos) => select(pos === selected ? null : pos)}
-            onKeyDrop={(pos, e) => {
-              e.preventDefault();
-              const item = dragState.item;
-              if (item) setBinding(pos, item.apply(layerData.bindings[pos]));
-              dragState.item = null;
-              select(pos);
-            }}
+            dropTarget={drag.view?.target ?? null}
             onTrackballClick={() => setTab('device')}
           />
           <div className="hint muted">
@@ -262,7 +256,13 @@ export function KeymapTab() {
           )}
         </aside>
       </div>
-      <Palette onPick={pick} />
+      <Palette onPick={pick} bind={drag.bind} />
+      {drag.view && (
+        <div className="drag-ghost" style={{ left: drag.view.x + 14, top: drag.view.y + 14 }}>
+          {drag.view.item.label}
+          <small>{drag.view.target !== null ? `→ キー ${drag.view.target}` : 'キーの上で離す'}</small>
+        </div>
+      )}
     </div>
   );
 }

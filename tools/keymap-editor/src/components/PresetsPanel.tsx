@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, type PresetMeta } from '../api';
+import { api, listPresetsWhenReady, type PresetMeta } from '../api';
 import { useEditor, useModel } from '../state/store';
 import { ALPHA_PRESETS } from '../model/builtinPresets';
 import { applyAlphaPreset } from '../model/ops';
@@ -20,7 +20,7 @@ export function PresetsPanel() {
   const [editing, setEditing] = useState<{ id: string; name: string; memo: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const refresh = () => api.listPresets().then(setList).catch((e) => notify(`プリセット一覧の取得に失敗: ${e.message}`));
+  const refresh = () => listPresetsWhenReady().then(setList).catch((e) => notify(`プリセット一覧の取得に失敗: ${e.message}`));
   useEffect(() => {
     void refresh();
   }, []);

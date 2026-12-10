@@ -88,6 +88,3 @@ export function buildPalette(m: KeyboardModel, mode: LabelMode): PaletteGroup[] 
     },
   ];
 }
-
-/** ドラッグ中の項目（dataTransfer は dragover 中に読めないためモジュール変数で持つ） */
-export const dragState: { item: PaletteItem | null } = { item: null };

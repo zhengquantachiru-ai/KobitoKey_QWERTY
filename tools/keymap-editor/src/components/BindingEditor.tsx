@@ -275,8 +275,8 @@ export function BindingEditor({ binding, onChange }: { binding: Binding; onChang
         <label className="field">
           <span>マクロ</span>
           <select value={binding.behavior} onChange={(e) => onChange({ behavior: e.target.value, params: [] })}>
-            {model.keymap.macros.map((m) => (
-              <option key={m.name} value={m.name}>
+            {model.keymap.macros.map((m, i) => (
+              <option key={`${i}:${m.name}`} value={m.name}>
                 {m.displayName || m.name}
               </option>
             ))}

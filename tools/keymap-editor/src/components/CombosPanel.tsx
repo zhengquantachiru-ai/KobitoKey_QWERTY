@@ -3,8 +3,8 @@ import { useEditor, useModel } from '../state/store';
 import { KeyboardSvg } from './KeyboardSvg';
 import { BindingEditor } from './BindingEditor';
 import { describeBinding, layerName } from '../model/behaviors';
-import { uniqueName } from '../model/ops';
-import { NumberField } from './fields';
+import { nameError, uniqueName } from '../model/ops';
+import { NameInput, NumberField } from './fields';
 
 export function CombosPanel() {
   const model = useModel();
@@ -43,7 +43,7 @@ export function CombosPanel() {
           </button>
         </div>
         {combos.map((x, i) => (
-          <button key={x.node} className={i === ci ? 'list-item active' : 'list-item'} onClick={() => setIdx(i)}>
+          <button key={`${i}:${x.node}`} className={i === ci ? 'list-item active' : 'list-item'} onClick={() => setIdx(i)}>
             <strong>{describeBinding(x.binding, model, labelMode).main}</strong>
             <span className="muted">
               {x.node} — キー {x.keyPositions.join(' + ') || '未設定'}
@@ -58,10 +58,11 @@ export function CombosPanel() {
           <div className="row">
             <label className="field">
               <span>名前</span>
-              <input
-                className="mono"
+              <NameInput
+                label="コンボ名"
                 value={c.node}
-                onChange={(e) => update((x) => (x.node = e.target.value.replace(/[^a-z0-9_]/gi, '_').toLowerCase()))}
+                check={(v) => nameError(v, combos.filter((_, j) => j !== ci).map((x) => x.node))}
+                onCommit={(v) => update((x) => (x.node = v))}
               />
             </label>
             <span className="spacer" />
@@ -141,7 +142,7 @@ export function CombosPanel() {
           </div>
         </div>
       ) : (
-        <div className="detail muted">左の「＋ 追加」でコンボを作成できます。</div>
+        <div className="detail muted">「＋ 追加」でコンボを作成できます。</div>
       )}
     </div>
   );

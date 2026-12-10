@@ -64,6 +64,38 @@ export function Toggle(p: { label: ReactNode; checked: boolean; onChange: (v: bo
   );
 }
 
+/**
+ * ノード名・識別名の入力欄。入力中はモデルを変えず、Enter かフォーカスを外したときに確定する
+ * （1文字ごとに確定すると、途中の名前が他と重なったときに参照の付け替えが混ざるため）。
+ * 使えない名前のまま離れたら元に戻す。
+ */
+export function NameInput(p: { value: string; onCommit: (v: string) => void; check: (v: string) => string | null; label?: string }) {
+  const [draft, setDraft] = useState(p.value);
+  useEffect(() => setDraft(p.value), [p.value]);
+  const error = draft === p.value ? null : p.check(draft);
+  const commit = () => {
+    if (draft !== p.value && !error) p.onCommit(draft);
+    else setDraft(p.value);
+  };
+  return (
+    <span className="name-input">
+      <input
+        className={error ? 'mono invalid' : 'mono'}
+        aria-label={p.label}
+        aria-invalid={!!error}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'))}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit();
+          else if (e.key === 'Escape') setDraft(p.value);
+        }}
+      />
+      {error && <small className="field-error">{error}（確定すると元に戻ります）</small>}
+    </span>
+  );
+}
+
 /** キー入力が入力欄に向いているか（ショートカットを無効にするため） */
 export function isTypingTarget(t: EventTarget | null, selector = 'input, select, textarea'): boolean {
   return t instanceof Element && !!t.closest(selector);

@@ -10,6 +10,19 @@ export function uniqueName(base: string, existing: string[]): string {
   for (let n = 2; ; n++) if (!existing.includes(`${clean}_${n}`)) return `${clean}_${n}`;
 }
 
+/** devicetree のノード名・ラベルとして使える名前か。問題があれば理由を返す */
+export function nameError(name: string, taken: readonly string[]): string | null {
+  if (!name) return '名前を入力してください';
+  if (!/^[a-z_][a-z0-9_]*$/.test(name)) return '英小文字・数字・_ のみ（先頭は英字か _）';
+  if (taken.includes(name)) return 'ほかと同じ名前です';
+  return null;
+}
+
+/** マクロ名として使えない名前（他のマクロ、組み込みビヘイビア、keymap 内の独自ビヘイビア） */
+export function takenMacroNames(m: KeyboardModel, except: string): string[] {
+  return [...m.keymap.macros.map((x) => x.name), ...BUILTIN_BEHAVIORS, ...customBehaviorNames(m)].filter((n) => n !== except);
+}
+
 export function applyAlphaPreset(m: KeyboardModel, preset: AlphaPreset, layer = 0) {
   preset.codes.forEach((code, pos) => {
     m.keymap.layers[layer].bindings[pos] = kp(code);
@@ -132,17 +145,23 @@ export function validate(m: KeyboardModel): Issue[] {
   });
 
   const seen = new Map<string, string>();
-  for (const c of m.keymap.combos) {
+  m.keymap.combos.forEach((c, ci) => {
     const ctx = `コンボ「${c.node}」`;
+    const bad = nameError(c.node, m.keymap.combos.filter((_, j) => j !== ci).map((x) => x.node));
+    if (bad) issues.push({ level: 'error', message: `${ctx}の名前: ${bad}` });
     checkBinding(c.binding, ctx);
     if (c.keyPositions.length < 2) issues.push({ level: 'error', message: `${ctx}: キーを2つ以上選んでください` });
     if (c.keyPositions.some((p) => p < 0 || p >= KEY_COUNT)) issues.push({ level: 'error', message: `${ctx}: キー位置が範囲外です` });
     const key = [...c.keyPositions].sort((a, b) => a - b).join(',') + '|' + (c.layers ?? []).join(',');
     if (seen.has(key)) issues.push({ level: 'warn', message: `${ctx}: 「${seen.get(key)}」と同じキーの組み合わせです` });
     seen.set(key, c.node);
-  }
+  });
 
-  for (const mc of m.keymap.macros) mc.bindings.forEach((b) => checkBinding(b, `マクロ「${mc.name}」`));
+  m.keymap.macros.forEach((mc, i) => {
+    const bad = nameError(mc.name, [...m.keymap.macros.filter((_, j) => j !== i).map((x) => x.name), ...BUILTIN_BEHAVIORS]);
+    if (bad) issues.push({ level: 'error', message: `マクロ「${mc.displayName || mc.name}」の識別名: ${bad}` });
+    mc.bindings.forEach((b) => checkBinding(b, `マクロ「${mc.name}」`));
+  });
 
   const am = m.device.autoMouse;
   if (am.enabled && (am.layer < 0 || am.layer >= layers.length))

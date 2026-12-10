@@ -1,4 +1,3 @@
-import type { DragEvent } from 'react';
 import { KEY_POSITIONS, LAYOUT_WIDTH, TRACKBALLS } from '../model/layout';
 import { describeBinding, type BindingKind } from '../model/behaviors';
 import type { LabelMode } from '../model/keycodes';
@@ -35,7 +34,8 @@ export interface KeyboardSvgProps {
   showTrackballs?: boolean;
   title?: string;
   onKeyClick?: (pos: number, e: React.MouseEvent) => void;
-  onKeyDrop?: (pos: number, e: DragEvent) => void;
+  /** パレットからドラッグ中に、ドロップ先になっているキー */
+  dropTarget?: number | null;
   onTrackballClick?: (side: 'left' | 'right') => void;
   scale?: number;
   /** 親要素の幅いっぱいに拡大して描画する */
@@ -98,7 +98,9 @@ export function KeyboardSvg(p: KeyboardSvgProps) {
         if (isTested) fill = '#d1fae5';
         if (isPicked) fill = '#c7dcff';
         if (isPressed) fill = '#34d399';
-        const stroke = isSel ? '#2563eb' : isPicked ? '#3b82f6' : '#b8bfca';
+        const isDrop = p.dropTarget === kp.index;
+        if (isDrop) fill = '#fef3c7';
+        const stroke = isDrop ? '#f59e0b' : isSel ? '#2563eb' : isPicked ? '#3b82f6' : '#b8bfca';
         const fg = v.kind === 'trans' || v.kind === 'none' ? '#9ca3af' : '#111827';
         const mainSize = fontSize(v.main, 19, 9);
         return (
@@ -107,11 +109,9 @@ export function KeyboardSvg(p: KeyboardSvgProps) {
             data-pos={kp.index}
             style={{ cursor: p.onKeyClick ? 'pointer' : 'default' }}
             onClick={(e) => p.onKeyClick?.(kp.index, e)}
-            onDragOver={p.onKeyDrop ? (e) => e.preventDefault() : undefined}
-            onDrop={p.onKeyDrop ? (e) => p.onKeyDrop!(kp.index, e) : undefined}
           >
             <rect x={x} y={y + 2} width={w} height={w} rx={8} fill="#c5cbd5" />
-            <rect x={x} y={y} width={w} height={w} rx={8} fill={fill} stroke={stroke} strokeWidth={isSel ? 3 : 1} />
+            <rect x={x} y={y} width={w} height={w} rx={8} fill={fill} stroke={stroke} strokeWidth={isSel || isDrop ? 3 : 1} />
             <text x={x + 4} y={y + 11} fontSize={8} fill="#9aa3af">
               {kp.index}
             </text>
@@ -139,7 +139,7 @@ export function KeyboardSvg(p: KeyboardSvgProps) {
           </g>
         );
       })}
-      {combos.map((c) => {
+      {combos.map((c, ci) => {
         const pts = c.keyPositions.filter((pos) => pos >= 0 && pos < 40).map(center);
         if (!pts.length) return null;
         const cx = pts.reduce((s, q) => s + q.x, 0) / pts.length;
@@ -147,7 +147,7 @@ export function KeyboardSvg(p: KeyboardSvgProps) {
         const label = describeBinding(c.binding, model, labelMode).main;
         const w = Math.max(30, [...label].length * 9 + 12);
         return (
-          <g key={c.node} pointerEvents="none">
+          <g key={`${ci}:${c.node}`} pointerEvents="none">
             {pts.map((q, i) => (
               <line key={i} x1={cx} y1={cy} x2={q.x} y2={q.y + U / 2 - 10} stroke="#8b5cf6" strokeWidth={1.5} strokeDasharray="3 2" opacity={0.8} />
             ))}
