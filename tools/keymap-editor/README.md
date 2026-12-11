@@ -31,7 +31,26 @@ npm run dev      # http://127.0.0.1:5173 がブラウザで開く
 
 ## キーボードへの反映
 
-保存後に commit → push すると GitHub Actions がファームをビルドする。Artifacts の `.uf2` を左右それぞれに書き込む。
+### キーボードで試す（数秒、書き込み不要）
+
+左手側を USB でつないで画面右上の「キーボードで試す」を押すと、ZMK Studio の仕組み（USB シリアル）でキー割り当てをその場でキーボードへ送る。
+以降の編集もすぐ反映される。Edge / Chrome で使える（Web Serial）。
+
+- キーボードには保存しない（`saveChanges` を呼ばない）。抜く・リセット・スリープで書き込み済みの配列に戻る。「元に戻して終了」でもすぐ戻せる
+- 試せるのはレイヤーのキー割り当てだけ。コンボ・マクロの中身・ホールドタップの時間・トラックボール・LED は書き込みが必要
+- 書き込み済みのファームにないもの（新しく作ったマクロ、増やしたレイヤーなど）は送れず、一覧に出る
+- zmk.studio を開いているとポートが使えないので閉じておく
+
+### キーボードに書き込む（3 分ほど）
+
+保存画面の「保存してキーボードに書き込む」か、右上の「書き込み」で次を自動で行う（`server/flash.ts`）。
+
+1. `config/` の4ファイルに変更があれば、それだけを commit（`Update keymap from editor`）して `origin` の現在のブランチに push
+2. GitHub Actions のビルドを待つ（`gh run list --commit`）
+3. `.uf2` を `.firmware/<sha>/` にダウンロード（`gh run download`）
+4. リセット2回押しで出る XIAO の USB ドライブ（`INFO_UF2.TXT` で判別）を待ってコピー。右 overlay を変えたときは右手側も
+
+GitHub CLI（`gh`）にログインしている必要がある。main / master ブランチや、origin が元の作者のリポジトリを指しているときは中止する。
 
 ## 開発
 
@@ -41,8 +60,11 @@ npm run build      # 型チェック + ビルド
 npm run test:e2e   # 画面操作のテスト（Playwright + Microsoft Edge）
 ```
 
+ZMK のキーコード表 `src/model/zmkCodes.ts` は `node scripts/gen-zmk-codes.mjs` で ZMK v0.3 の `keys.h` から生成している（ZMK を上げたら再生成）。
+
 E2E テストはポート 5174 で専用の開発サーバーを立て、`tests/fixtures/` の設定を `.e2e-sandbox/` にコピーして使います
 （環境変数 `KEYMAP_EDITOR_SANDBOX`）。実際の `config/`・`presets/` は書き換えません。
+書き込みは `KEYMAP_EDITOR_FLASH_MOCK=1` で git / gh を呼ばずに模擬し、キーボードとの通信は偽の接続（`window.__keymapEditorStudioMock`）で確かめます。
 ブラウザのコンソールにエラーが出たテストは失敗扱いです。画面幅ごとのスクリーンショットは `test-results/layout-*.png` に出ます。
 
 構成:

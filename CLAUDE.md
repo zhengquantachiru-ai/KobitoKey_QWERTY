@@ -44,6 +44,10 @@ Shield files live in [config/boards/shields/KobitoKey/](config/boards/shields/Ko
 
 Local GUI editor (Vite + React + TS, `npm run dev`). A Vite middleware (`server/configApi.ts`) reads/writes the four files listed in `src/model/files.ts` and stores presets in `tools/keymap-editor/presets/`. The keymap is fully regenerated from the model (`src/parser/keymap.ts`); the overlays/conf are patched in place (`src/parser/overlay.ts`), so the regexes there depend on node names such as `tb_left`, `sensor_rotation_left`, `&tb_right_listener`, `zip_temp_layer`. If you rename those nodes or change the keymap formatting, run `npm test` there: the tests assert that an unmodified load→save round-trips byte-for-byte.
 
+Two ways to get changes onto the keyboard:
+- **キーボードで試す** (`src/studio/`): sends layer bindings live over USB serial via the ZMK Studio RPC (`@zmkfirmware/zmk-studio-ts-client`), RAM only — it never calls `saveChanges`, so a reset reverts to the flashed firmware. Keycodes are encoded with `src/model/zmkCodes.ts`, generated from ZMK's `keys.h` by `scripts/gen-zmk-codes.mjs` (regenerate when upgrading ZMK). Requires `CONFIG_ZMK_STUDIO` and the `studio-rpc-usb-uart` snippet on the left half.
+- **書き込み** (`server/flash.ts`): when the user clicks it, commits only the four config files, pushes the current branch to `origin` (refuses on main/master or if origin is upstream), waits for the Actions run via `gh`, downloads the `.uf2` and copies it to the XIAO UF2 drive. Clicking the button is the user's explicit request to commit and push.
+
 ## Keymap ([config/KobitoKey.keymap](config/KobitoKey.keymap))
 
 Layers: 0 QWERTY, 1 NUMBER & arrows (`&lt 1 ENTER`), 2 FUNCTION & Bluetooth (`&lt 2 SPACE`), 3 MOUSE (auto-activated by the right trackball; `&to 0` exits). Combos: ESC (0+1), TAB (10+11), LANG2/eisu (12+13), LANG1/kana (16+17). The README shows layer images for these four layers; keep them consistent conceptually if layers change.
