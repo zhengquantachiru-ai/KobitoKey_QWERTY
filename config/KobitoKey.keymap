@@ -57,10 +57,10 @@
 
         default_layer {
             bindings = <
-&kp Q      &kp L     &kp U      &kp COMMA    &kp DOT     &kp F       &kp W        &kp R     &kp Y        &kp P
-&kp E      &kp I     &kp A      &lt 3 O      &kp MINUS   &kp K       &mt LCTRL T  &kp N     &mt LSHFT S  &lt 3 H
-&kp Z      &kp X     &kp C      &kp V        &kp LS(N1)  &kp G       &kp D        &kp M     &kp J        &kp B
-&kp LCTRL  &kp LGUI  &kp LSHFT  &lt 1 SPACE  &kp DEL     &lt 1 LALT  &kp ENTER    &kp BSPC  &lt 2 SLASH  &kp LS(CAPS)
+&kp Q            &kp L     &kp U      &kp COMMA    &kp DOT     &kp F     &kp W        &kp R     &kp Y        &kp P
+&kp E            &kp I     &kp A      &lt 3 O      &kp MINUS   &kp K     &mt LCTRL T  &kp N     &mt LSHFT S  &lt 3 H
+&kp Z            &kp X     &kp C      &kp V        &kp LS(N1)  &kp G     &kp D        &kp M     &kp J        &kp B
+&mt LCTRL SLASH  &kp LGUI  &kp LSHFT  &lt 1 SPACE  &kp DEL     &mkp MB1  &lt 1 ENTER  &kp BSPC  &lt 2 LALT   &kp LS(CAPS)
             >;
         };
 
@@ -70,7 +70,7 @@
 &kp LPAR  &kp RPAR   &kp DLLR  &kp APOS   &kp DQT    &kp KP_PLUS   &kp KP_N7  &kp KP_N8  &kp KP_N9  &kp KP_MULTIPLY
 &kp LBKT  &kp RBKT   &kp AT    &kp SEMI   &kp COLON  &kp KP_MINUS  &kp KP_N4  &kp KP_N5  &kp KP_N6  &kp KP_DIVIDE
 &kp LBRC  &kp RBRC   &kp AMPS  &kp HASH   &kp CARET  &kp KP_N0     &kp KP_N1  &kp KP_N2  &kp KP_N3  &kp EQUAL
-&kp PIPE  &kp TILDE  &trans    &kp LSHFT  &kp BSLH   &trans        &trans     &trans     &trans     &trans
+&kp PIPE  &kp TILDE  &trans    &kp LSHFT  &kp BSLH   &trans        &trans     &trans     &kp PRCNT  &kp GRAVE
             >;
         };
 
