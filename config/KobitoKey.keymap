@@ -67,10 +67,10 @@
         layer1 {
             label = "NUMBER";
             bindings = <
-&kp N0     &kp N1  &kp N2  &kp LPAR   &kp RPAR  &kp KP_PLUS   &kp KP_N7  &kp KP_N8  &kp KP_N9  &kp KP_MULTIPLY
-&kp EQUAL  &kp N4  &kp AT  &kp N6     &trans    &kp KP_MINUS  &kp KP_N4  &kp KP_N5  &kp KP_N6  &kp KP_DIVIDE
-&trans     &kp N7  &kp N8  &kp N9     &trans    &kp KP_N0     &kp KP_N1  &kp KP_N2  &kp KP_N3  &kp EQUAL
-&trans     &trans  &trans  &kp LSHFT  &trans    &trans        &trans     &trans     &trans     &trans
+&kp LPAR  &kp RPAR   &kp DLLR  &kp APOS   &kp DQT    &kp KP_PLUS   &kp KP_N7  &kp KP_N8  &kp KP_N9  &kp KP_MULTIPLY
+&kp LBKT  &kp RBKT   &kp AT    &kp SEMI   &kp COLON  &kp KP_MINUS  &kp KP_N4  &kp KP_N5  &kp KP_N6  &kp KP_DIVIDE
+&kp LBRC  &kp RBRC   &kp AMPS  &kp HASH   &kp CARET  &kp KP_N0     &kp KP_N1  &kp KP_N2  &kp KP_N3  &kp EQUAL
+&kp PIPE  &kp TILDE  &trans    &kp LSHFT  &kp BSLH   &trans        &trans     &trans     &trans     &trans
             >;
         };
 
