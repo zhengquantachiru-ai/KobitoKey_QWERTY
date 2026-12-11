@@ -1,5 +1,8 @@
 import type { ConfigFiles } from './model/files';
 import type { KeyboardModel } from './model/types';
+import type { FlashState, Half, Pending } from '../server/flash.ts';
+
+export type { FlashState, Half, Pending };
 
 async function json<T>(res: Response): Promise<T> {
   const body = await res.json();
@@ -22,6 +25,11 @@ export const api = {
   updatePreset: (id: string, patch: { name?: string; memo?: string }) =>
     fetch(`/api/presets/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }).then((r) => json(r)),
   deletePreset: (id: string) => fetch(`/api/presets/${id}`, { method: 'DELETE' }).then((r) => json(r)),
+  flashState: () => fetch('/api/flash').then((r) => json<{ state: FlashState; pending: Pending | null }>(r)),
+  flashStart: () => fetch('/api/flash/start', { method: 'POST' }).then((r) => json(r)),
+  flashCopy: (half: Half) =>
+    fetch('/api/flash/copy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ half }) }).then((r) => json(r)),
+  flashCancel: () => fetch('/api/flash/cancel', { method: 'POST' }).then((r) => json(r)),
 };
 
 let initialPreset: Promise<void> | null = null;

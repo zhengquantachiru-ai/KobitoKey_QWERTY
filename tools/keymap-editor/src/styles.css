@@ -102,6 +102,8 @@ header {
   top: 0;
   z-index: 10;
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 8px;
   align-items: center;
   gap: 18px;
   padding: 10px 18px;
@@ -120,7 +122,7 @@ header h1 span {
 header nav {
   display: flex;
   gap: 2px;
-  flex: 1;
+  flex: 1 1 520px;
   flex-wrap: wrap;
 }
 button.nav {
@@ -128,6 +130,7 @@ button.nav {
   border: none;
   color: #cbd5e1;
   padding: 7px 12px;
+  white-space: nowrap;
 }
 button.nav.active {
   background: #fff;
@@ -137,6 +140,11 @@ header .actions {
   display: flex;
   gap: 6px;
   align-items: center;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+header .actions button {
+  white-space: nowrap;
 }
 header .actions > button:not(.primary) {
   background: #1f2937;
@@ -159,6 +167,151 @@ header .actions > button:not(.primary) {
 .seg button.on {
   background: #e5e7eb;
   color: #111827;
+}
+
+/* キーボードで試す（ZMK Studio） */
+.live {
+  position: relative;
+}
+header .actions button.live-btn.on {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #065f46;
+  border-color: #10b981;
+  color: #ecfdf5;
+}
+header .actions button.live-btn.on.warn {
+  background: #78350f;
+  border-color: #f59e0b;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.3);
+}
+.live-count {
+  background: #f59e0b;
+  color: #111827;
+  border-radius: 9px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.live-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(420px, 90vw);
+  max-height: 70vh;
+  overflow: auto;
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  padding: 12px 14px;
+  z-index: 40;
+  font-size: 13px;
+}
+.live-panel h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.live-panel h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+.live-problems {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 220px;
+  overflow: auto;
+}
+.live-problems li {
+  margin: 3px 0;
+}
+
+/* キーボードに書き込む */
+header .actions > button.flash-btn.attention {
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+header .actions > button.flash-btn.attention::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #f59e0b;
+  vertical-align: middle;
+}
+.flash-modal {
+  width: min(640px, 94vw);
+}
+.flash-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.flash-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.flash-step:last-child {
+  border-bottom: none;
+}
+.flash-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #d1d5db;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+.flash-step.active .flash-mark {
+  border-color: var(--accent);
+  border-top-color: transparent;
+  animation: flash-spin 0.9s linear infinite;
+}
+.flash-step.done .flash-mark {
+  background: #10b981;
+  border-color: #10b981;
+}
+.flash-step.error .flash-mark {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.flash-step.todo strong {
+  color: var(--muted);
+}
+.flash-detail {
+  margin-top: 3px;
+  font-size: 13px;
+}
+.flash-detail p {
+  margin: 4px 0;
+}
+.flash-done {
+  margin-top: 10px;
+}
+p.small {
+  font-size: 12px;
+}
+@keyframes flash-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 main {
@@ -309,6 +462,44 @@ button.chip.active {
   background: #111827;
   color: #fff;
   border-color: #111827;
+}
+/* どのレイヤーにもないキー */
+button.pkey.unassigned {
+  background: #fff7ed;
+  border: 1px dashed #f97316;
+  box-shadow: 0 2px 0 #fdba74;
+}
+button.pkey.unassigned .pkey-main {
+  color: #9a3412;
+}
+.unassigned-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #fff7ed;
+  border: 1px dashed #f97316;
+}
+.chip-count {
+  display: inline-block;
+  margin-left: 5px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #f97316;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.only-unassigned {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #374151;
+  margin-left: 6px;
+  white-space: nowrap;
 }
 .palette-head .search {
   margin-left: auto;

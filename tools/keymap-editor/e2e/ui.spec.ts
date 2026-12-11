@@ -68,6 +68,23 @@ test.describe('キーマップ', () => {
     await expect(page.locator('.side h3')).toHaveText('キー未選択');
   });
 
+  test('どのレイヤーにもないキーはパレットで色分けされ、一覧で絞り込める', async ({ page }) => {
+    await open(page);
+    await expect(paletteKey(page, 'Q')).not.toHaveClass(/unassigned/);
+    // Q を外すと色が付き、英数字の件数に出る
+    await page.locator('.keymap-main g[data-pos="0"]').click();
+    await page.keyboard.press('Delete'); // 透過にする
+    await expect(paletteKey(page, 'Q')).toHaveClass(/unassigned/);
+    await expect(page.locator('button.chip', { hasText: '英数字' }).locator('.chip-count')).toHaveText('1');
+    await page.getByLabel('未割り当てだけ表示').check();
+    await expect(page.locator('.palette-grid button.pkey')).toHaveCount(1);
+    await page.screenshot({ path: 'test-results/palette-unassigned.png' });
+    // パレットから割り当てると消える
+    await paletteKey(page, 'Q').click();
+    await expect(page.locator('.palette-grid button.pkey')).toHaveCount(0);
+    await expect(page.locator('.palette-grid')).toContainText('未割り当てのキーはありません');
+  });
+
   test('キーを選択していないときのパレットクリックは案内を出す', async ({ page }) => {
     await open(page);
     await paletteKey(page, 'A').click();
@@ -232,7 +249,7 @@ test.describe('保存・プリセット', () => {
     await page.getByRole('button', { name: '大西配列を適用' }).first().click();
     await expect(saveButton(page)).toHaveText('保存（1）');
     await saveButton(page).click();
-    await page.locator('.modal-foot button.primary').click();
+    await page.getByRole('button', { name: /保存のみ/ }).click();
     await expect(page.locator('.modal h2')).toHaveText('保存しました');
     expect(readSandbox(CONFIG_FILES.keymap)).toContain('&kp L');
     await page.locator('.modal-head button').click();
@@ -247,7 +264,7 @@ test.describe('保存・プリセット', () => {
     const { SANDBOX } = await import('./sandbox.ts');
     fs.appendFileSync(path.join(SANDBOX, CONFIG_FILES.keymap), '\n// external edit\n');
     await saveButton(page).click();
-    await page.locator('.modal-foot button.primary').click();
+    await page.getByRole('button', { name: /保存のみ/ }).click();
     await expect(page.locator('.modal .error')).toContainText('外部で変更');
     expect(readSandbox(CONFIG_FILES.keymap)).toContain('// external edit');
   });

@@ -11,6 +11,8 @@ import { PresetsPanel } from './components/PresetsPanel';
 import { TesterPanel } from './components/TesterPanel';
 import { DiffModal } from './components/DiffModal';
 import { isTypingTarget } from './components/fields';
+import { LiveButton } from './components/LiveButton';
+import { FlashModal } from './components/FlashModal';
 
 const TABS: [Tab, string][] = [
   ['keymap', 'キーマップ'],
@@ -27,6 +29,14 @@ export function App() {
   const dirty = useEditor(isDirty);
   const [error, setError] = useState<string | null>(null);
   const [showDiff, setShowDiff] = useState(false);
+  const [showFlash, setShowFlash] = useState(false);
+  /** 保存済みで、まだ commit / push していない config の変更があるか */
+  const [unflashed, setUnflashed] = useState(false);
+  const checkUnflashed = () =>
+    api
+      .flashState()
+      .then((r) => setUnflashed(!!r.pending && (r.pending.files.length > 0 || r.pending.unpushed > 0)))
+      .catch(() => setUnflashed(false));
 
   const reload = async (confirmDiscard: boolean) => {
     if (confirmDiscard && dirty && !confirm('未保存の変更を破棄して、ファイルから読み込み直しますか？')) return;
@@ -49,6 +59,7 @@ export function App() {
 
   useEffect(() => {
     void boot();
+    void checkUnflashed();
   }, []);
 
   useEffect(() => {
@@ -118,11 +129,19 @@ export function App() {
           <button disabled={!s.future.length} onClick={s.redo} title="やり直す (Ctrl+Y)">
             ↷
           </button>
+          <LiveButton />
           <button onClick={() => reload(true)} title="config/ から読み込み直す">
             再読込
           </button>
-          <button className="primary" onClick={() => setShowDiff(true)} title="差分を確認して config/ に書き込む (Ctrl+S)">
+          <button className="primary" onClick={() => setShowDiff(true)} title="差分を確認して config/ に保存 (Ctrl+S)">
             保存{pending ? `（${pending}）` : ''}
+          </button>
+          <button
+            className={unflashed && !dirty ? 'flash-btn attention' : 'flash-btn'}
+            onClick={() => (dirty ? setShowDiff(true) : setShowFlash(true))}
+            title="保存した設定を GitHub でビルドして、キーボードに書き込みます"
+          >
+            書き込み
           </button>
         </div>
       </header>
@@ -135,7 +154,26 @@ export function App() {
         {s.tab === 'presets' && <PresetsPanel />}
         {s.tab === 'tester' && <TesterPanel />}
       </main>
-      {showDiff && <DiffModal onClose={() => setShowDiff(false)} />}
+      {showDiff && (
+        <DiffModal
+          onClose={() => {
+            setShowDiff(false);
+            void checkUnflashed();
+          }}
+          onFlash={() => {
+            setShowDiff(false);
+            setShowFlash(true);
+          }}
+        />
+      )}
+      {showFlash && (
+        <FlashModal
+          onClose={() => {
+            setShowFlash(false);
+            void checkUnflashed();
+          }}
+        />
+      )}
       {s.toast && (
         <div className="toast" role="status">
           {s.toast}

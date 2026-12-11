@@ -20,6 +20,6 @@ export default defineConfig({
     command: 'npx vite --port 5174 --strictPort --bypass-lock',
     url: 'http://127.0.0.1:5174',
     reuseExistingServer: false,
-    env: { KEYMAP_EDITOR_SANDBOX: SANDBOX },
+    env: { KEYMAP_EDITOR_SANDBOX: SANDBOX, KEYMAP_EDITOR_FLASH_MOCK: '1' },
   },
 });

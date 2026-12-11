@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import { CONFIG_FILES, type ConfigFileKey } from '../src/model/files.ts';
+import { readBody, send } from './http.ts';
+import { createFlasher, mockRunner, realRunner, type Half } from './flash.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const editorRoot = path.resolve(here, '..');
@@ -18,30 +20,13 @@ const backupDir = path.join(sandbox ?? editorRoot, '.backup');
 
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
 
+/** キーボードへの書き込み（KEYMAP_EDITOR_FLASH_MOCK は E2E テスト用の模擬モード。sandbox と一緒にだけ使える） */
+const flasher = createFlasher(
+  sandbox && process.env.KEYMAP_EDITOR_FLASH_MOCK ? mockRunner(sandbox) : realRunner(repoRoot, path.join(editorRoot, '.firmware')),
+);
+
 function absPath(key: ConfigFileKey) {
   return path.join(repoRoot, CONFIG_FILES[key]);
-}
-
-function readBody(req: IncomingMessage): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    let data = '';
-    req.setEncoding('utf8');
-    req.on('data', (c) => (data += c));
-    req.on('end', () => {
-      try {
-        resolve(data ? JSON.parse(data) : {});
-      } catch (e) {
-        reject(e);
-      }
-    });
-    req.on('error', reject);
-  });
-}
-
-function send(res: ServerResponse, status: number, body: unknown) {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.end(JSON.stringify(body));
 }
 
 function timestamp() {
@@ -116,6 +101,20 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       if (method === 'POST') {
         const r = writeConfig((await readBody(req)) as WriteRequest);
         return send(res, r.status, r.body);
+      }
+    }
+    if (parts[0] === 'flash') {
+      if (!parts[1] && method === 'GET') return send(res, 200, await flasher.getState());
+      if (parts[1] === 'start' && method === 'POST') return flasher.start() ? send(res, 200, { ok: true }) : send(res, 409, { error: '書き込み中です' });
+      if (parts[1] === 'copy' && method === 'POST') {
+        const { half } = (await readBody(req)) as { half?: Half };
+        if (half !== 'left' && half !== 'right') return send(res, 400, { error: 'half must be left or right' });
+        const err = flasher.copy(half);
+        return err ? send(res, 409, { error: err }) : send(res, 200, { ok: true });
+      }
+      if (parts[1] === 'cancel' && method === 'POST') {
+        flasher.cancel();
+        return send(res, 200, { ok: true });
       }
     }
     if (parts[0] === 'presets') {

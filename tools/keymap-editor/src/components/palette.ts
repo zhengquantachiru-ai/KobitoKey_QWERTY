@@ -11,6 +11,8 @@ export interface PaletteItem {
   search: string;
   /** 現在のキー割り当てを受け取り、新しい割り当てを返す */
   apply: (cur: Binding) => Binding;
+  /** 単純なキー（&kp X）のときのキーコード。未割り当ての色分けに使う */
+  code?: string;
 }
 
 export interface PaletteGroup {
@@ -24,8 +26,10 @@ const fixed = (b: Binding, label: string, sub?: string): PaletteItem => {
   return { id: code, label, sub, title: code, search: `${label} ${sub ?? ''} ${code}`.toLowerCase(), apply: () => b };
 };
 
+const keyItem = (code: string, label: string, sub?: string): PaletteItem => ({ ...fixed(kp(code), label, sub), code });
+
 const keyItems = (cats: KeyCategory[], mode: LabelMode) =>
-  KEYS.filter((k) => cats.includes(k.cat)).map((k) => fixed(kp(k.code), keyLabel(k.code, mode), k.code === keyLabel(k.code, mode) ? undefined : k.code));
+  KEYS.filter((k) => cats.includes(k.cat)).map((k) => keyItem(k.code, keyLabel(k.code, mode), k.code === keyLabel(k.code, mode) ? undefined : k.code));
 
 /** 既存割り当てのタップキーを残したままホールド動作を付ける変換 */
 const holdTransform = (id: string, label: string, make: (tap: string) => Binding): PaletteItem => ({
@@ -55,7 +59,7 @@ export function buildPalette(m: KeyboardModel, mode: LabelMode): PaletteGroup[] 
       ],
     },
     { id: 'edit', name: '編集・移動', items: keyItems(['edit', 'nav'], mode) },
-    { id: 'jp', name: '日本語', items: [...keyItems(['jp'], mode), fixed(kp('GRAVE'), mode === 'jis' ? '半/全' : '`', 'GRAVE')] },
+    { id: 'jp', name: '日本語', items: [...keyItems(['jp'], mode), keyItem('GRAVE', mode === 'jis' ? '半/全' : '`', 'GRAVE')] },
     { id: 'fn', name: 'F・メディア', items: keyItems(['fn', 'media', 'keypad'], mode) },
     {
       id: 'layer',

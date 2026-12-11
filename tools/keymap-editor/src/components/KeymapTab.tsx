@@ -10,6 +10,7 @@ import { trans, type Binding } from '../model/types';
 import { exportAllLayersPng, exportLayerPng } from './imageExport';
 import { groupBindings, splitCells } from '../parser/dts';
 import { isTypingTarget } from './fields';
+import { availability, isUnassigned } from '../model/usage';
 
 function LayerTabs() {
   const model = useModel();
@@ -98,28 +99,45 @@ function Palette({ onPick, bind }: { onPick: (item: PaletteItem) => void; bind: 
   const model = useModel();
   const mode = useEditor((s) => s.labelMode);
   const groups = useMemo(() => buildPalette(model, mode), [model, mode]);
+  const av = useMemo(() => availability(model, mode), [model, mode]);
+  const unassigned = (it: PaletteItem) => !!it.code && isUnassigned(it.code, av, mode);
   const [group, setGroup] = useState('basic');
   const [q, setQ] = useState('');
   const [raw, setRaw] = useState('');
-  const items = q.trim()
+  const [onlyUnassigned, setOnlyUnassigned] = useState(false);
+  const base = q.trim()
     ? groups.flatMap((g) => g.items).filter((i) => i.search.includes(q.trim().toLowerCase()))
     : (groups.find((g) => g.id === group)?.items ?? []);
+  const items = onlyUnassigned ? base.filter(unassigned) : base;
 
   return (
     <div className="palette">
       <div className="palette-head">
-        {groups.map((g) => (
-          <button key={g.id} className={!q && g.id === group ? 'chip active' : 'chip'} onClick={() => (setGroup(g.id), setQ(''))}>
-            {g.name}
-          </button>
-        ))}
+        {groups.map((g) => {
+          const missing = g.items.filter(unassigned).length;
+          return (
+            <button key={g.id} className={!q && g.id === group ? 'chip active' : 'chip'} onClick={() => (setGroup(g.id), setQ(''))}>
+              {g.name}
+              {missing > 0 && (
+                <span className="chip-count" title={`どのレイヤーにもないキーが ${missing} 個`}>
+                  {missing}
+                </span>
+              )}
+            </button>
+          );
+        })}
+        <label className="only-unassigned" title="英数字・記号・修飾・編集・移動・日本語のうち、どのレイヤーにもコンボにもないキー。数字・記号は、テンキーや Shift で同じ文字を打てれば割り当て済みとみなします">
+          <input type="checkbox" checked={onlyUnassigned} onChange={(e) => setOnlyUnassigned(e.target.checked)} />
+          <span className="unassigned-swatch" />
+          未割り当てだけ表示
+        </label>
         <input className="search" placeholder="検索（例: enter, かな, LANG1）" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="palette-grid">
         {items.map((it, i) => (
           <button
             key={`${i}:${it.id}`}
-            className="pkey"
+            className={unassigned(it) ? 'pkey unassigned' : 'pkey'}
             title={it.title}
             {...bind(it)}
           >
@@ -127,7 +145,7 @@ function Palette({ onPick, bind }: { onPick: (item: PaletteItem) => void; bind: 
             {it.sub && <span className="pkey-sub">{it.sub}</span>}
           </button>
         ))}
-        {!items.length && <div className="muted">該当なし</div>}
+        {!items.length && <div className="muted">{onlyUnassigned ? 'このグループの未割り当てのキーはありません' : '該当なし'}</div>}
       </div>
       <div className="palette-raw">
         <span className="muted">直接入力:</span>

@@ -21,7 +21,7 @@ function Patch({ path, before, after }: { path: string; before: string; after: s
   );
 }
 
-export function DiffModal({ onClose }: { onClose: () => void }) {
+export function DiffModal({ onClose, onFlash }: { onClose: () => void; onFlash: () => void }) {
   const model = useModel();
   const { files, setFiles } = useEditor();
   const [state, setState] = useState<'review' | 'saving' | 'done' | 'error'>('review');
@@ -31,7 +31,7 @@ export function DiffModal({ onClose }: { onClose: () => void }) {
   const changed = (Object.keys(generated) as ConfigFileKey[]).filter((k) => generated[k] !== files![k]);
   const errors = issues.filter((i) => i.level === 'error');
 
-  const save = async () => {
+  const save = async (thenFlash: boolean) => {
     setState('saving');
     try {
       const out: Partial<ConfigFiles> = {};
@@ -45,6 +45,7 @@ export function DiffModal({ onClose }: { onClose: () => void }) {
       setFiles(fresh.files);
       setMessage(r.backup ? `元のファイルは ${r.backup} にバックアップしました。` : '');
       setState('done');
+      if (thenFlash) onFlash();
     } catch (e) {
       const err = e as Error & { status?: number };
       setMessage(
@@ -66,18 +67,16 @@ export function DiffModal({ onClose }: { onClose: () => void }) {
         {state === 'done' ? (
           <div className="modal-body">
             <p>{message}</p>
-            <h3>キーボードに反映する手順</h3>
-            <ol>
-              <li>変更したファイルを git で commit し、自分の GitHub リポジトリへ push する</li>
-              <li>GitHub の Actions タブでビルドが終わるのを待つ（数分）</li>
-              <li>ビルド結果の Artifacts から firmware.zip をダウンロード</li>
-              <li>
-                左手側をリセットボタン2回押しで USB ドライブにして <code>KobitoKey_left rgbled_adapter-*.uf2</code> をコピー。右手側も同様に{' '}
-                <code>KobitoKey_right rgbled_adapter-*.uf2</code>
-              </li>
-              <li>動作がおかしい場合は settings_reset を両側に書き込んでから再度書き込み、Bluetooth を再ペアリング</li>
-            </ol>
-            <p className="muted">ZMK Studio で本体のキーマップを変更している場合、本体側の保存内容が優先されます。その場合は Studio で「Restore Stock Settings」を実行してください。</p>
+            <p>キーボードに反映するには「キーボードに書き込む」を押してください（GitHub でビルドして、USB で書き込みます。3 分ほどかかります）。</p>
+            <div className="row">
+              <button className="primary" onClick={onFlash}>
+                キーボードに書き込む
+              </button>
+              <button onClick={onClose}>あとで</button>
+            </div>
+            <p className="muted">
+              動作がおかしくなったときは settings_reset を両側に書き込んでから再度書き込み、Bluetooth を再ペアリングしてください。ZMK Studio（zmk.studio）でキーマップを保存したことがある場合は、そちらが優先されます。Studio の「Restore Stock Settings」で戻せます。
+            </p>
           </div>
         ) : (
           <div className="modal-body">
@@ -116,8 +115,11 @@ export function DiffModal({ onClose }: { onClose: () => void }) {
         {state !== 'done' && (
           <div className="modal-foot">
             <button onClick={onClose}>キャンセル</button>
-            <button className="primary" disabled={!changed.length || errors.length > 0 || state === 'saving'} onClick={save}>
-              {state === 'saving' ? '保存中…' : `${changed.length} ファイルに書き込む`}
+            <button disabled={!changed.length || errors.length > 0 || state === 'saving'} onClick={() => void save(false)}>
+              {state === 'saving' ? '保存中…' : `保存のみ（${changed.length} ファイル）`}
+            </button>
+            <button className="primary" disabled={!changed.length || errors.length > 0 || state === 'saving'} onClick={() => void save(true)}>
+              保存してキーボードに書き込む
             </button>
           </div>
         )}

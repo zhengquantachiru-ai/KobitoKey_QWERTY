@@ -172,9 +172,19 @@ export function validate(m: KeyboardModel): Issue[] {
   const names = [...m.keymap.macros.map((x) => x.name), ...m.keymap.combos.map((c) => c.node)];
   const dup = names.filter((n, i) => names.indexOf(n) !== i);
   for (const d of new Set(dup)) issues.push({ level: 'error', message: `名前「${d}」が重複しています` });
-  for (const mc of m.keymap.macros) {
-    if (!/^[a-z_][a-z0-9_]*$/.test(mc.name)) issues.push({ level: 'error', message: `マクロ名「${mc.name}」は英小文字・数字・_ のみ使えます` });
-    if (BUILTIN_BEHAVIORS.has(mc.name)) issues.push({ level: 'error', message: `マクロ名「${mc.name}」は組み込みビヘイビアと衝突します` });
-  }
+
+  // どこからも切り替えられないレイヤー（&mo / &lt などがない）は使えない
+  const reachable = new Set<number>([0]);
+  if (am.enabled) reachable.add(am.layer);
+  const visit = (b: Binding) => {
+    if ((LAYER_BEHAVIORS as readonly string[]).includes(b.behavior)) reachable.add(Number(b.params[0]));
+  };
+  layers.forEach((l) => l.bindings.forEach(visit));
+  m.keymap.combos.forEach((c) => visit(c.binding));
+  m.keymap.macros.forEach((mc) => mc.bindings.forEach(visit));
+  layers.forEach((l, i) => {
+    if (!reachable.has(i))
+      issues.push({ level: 'warn', message: `レイヤー${i}「${l.label || l.node}」に切り替えるキーがありません（&mo・&lt などを置かないと使えません）` });
+  });
   return issues;
 }

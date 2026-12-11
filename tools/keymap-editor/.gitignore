@@ -4,3 +4,4 @@ dist/
 .e2e-sandbox/
 test-results/
 playwright-report/
+.firmware/

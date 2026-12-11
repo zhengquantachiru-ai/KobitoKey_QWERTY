@@ -210,6 +210,17 @@ describe('名前の検証', () => {
   });
 });
 
+describe('レイヤーの到達性', () => {
+  it('切り替えるキーがないレイヤーは警告', () => {
+    const m = loadModel(files);
+    const warns = () => validate(m).filter((i) => i.message.includes('切り替えるキーがありません'));
+    expect(warns()).toEqual([]);
+    // FUNCTION（2）への &lt 2 を消す
+    m.keymap.layers.forEach((l) => (l.bindings = l.bindings.map((b) => (b.behavior === 'lt' && b.params[0] === '2' ? { behavior: 'kp', params: [b.params[1]] } : b))));
+    expect(warns().map((i) => i.message)).toEqual([expect.stringContaining('レイヤー2')]);
+  });
+});
+
 describe('キーコード', () => {
   it('JIS 表示', () => {
     expect(keyLabel('LBKT', 'jis')).toBe('@');
